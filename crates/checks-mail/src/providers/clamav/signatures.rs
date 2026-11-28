@@ -27,6 +27,13 @@ const STALE_AFTER_HOURS: f64 = 48.0;
 /// before it downloads: `1.4.7:63:28194:...`, the engine, then the versions
 /// of the main and the daily database.
 const NEWEST: &str = "current.cvd.clamav.net";
+/// A newer daily database must have been seen published for this long before
+/// the card says that updates do not arrive: freshclam looks every two hours
+/// by default, and a download that fails is tried again at its next look.
+const FETCHED_WITHIN_HOURS: f64 = 6.0;
+/// Under which the collector keeps the version the host held and the time
+/// when a newer one was first seen published.
+const NEWER_SINCE: &str = "clamav.newer-daily";
 /// Two clocks may differ by this many hours before a file's time counts as
 /// one from the future, of which no age is known.
 const AHEAD_HOURS: f64 = 5.0 / 60.0;
@@ -199,7 +206,7 @@ impl Clamav {
         } else {
             let version = daily.and_then(|(_, _, version)| version);
             current(daily.map(|(name, hours, _)| (name, hours)), || {
-                self.behind(version)
+                self.behind(context, version)
             })
         };
         let mut findings: Vec<String> = finding.into_iter().collect();
@@ -228,18 +235,46 @@ impl Clamav {
     }
 
     /// By which versions a daily database that names `held` in its header
-    /// is behind: that one and the newer one `ClamAV` has published, or
-    /// none where it is the newest there is. `Err` says why that is not
-    /// known.
-    fn behind(&self, held: Option<u32>) -> Result<Option<(u32, u32)>, String> {
+    /// is behind, and for how many hours: that one, the newer one `ClamAV`
+    /// has published and the time since a newer one was first seen; or none
+    /// where it is the newest there is. `Err` says why that is not known.
+    fn behind(
+        &self,
+        context: &Context<'_>,
+        held: Option<u32>,
+    ) -> Result<Option<(u32, u32, f64)>, String> {
         let held = held.ok_or("the file names no version of its own")?;
         let resolver = self
             .resolver
             .or_else(|| dns::system_resolver(None))
             .ok_or("this host names no resolver in /etc/resolv.conf")?;
         let published = published(resolver)?;
-        Ok((held < published).then_some((held, published)))
+        Ok((held < published).then(|| (held, published, seen_newer(context, held))))
     }
+}
+
+/// For how many hours a daily database newer than `held` has been seen
+/// published. The record says what is newest, not since when: the collector
+/// keeps the time of the first run that saw one newer than this `held`, and
+/// that is now where nothing is kept of it, or a time that is yet to come.
+fn seen_newer(context: &Context<'_>, held: u32) -> f64 {
+    let now = context.now.as_second();
+    let since = context
+        .memory
+        .recall(NEWER_SINCE)
+        .and_then(|kept| serde_json::from_str::<(u32, i64)>(&kept).ok())
+        .filter(|(version, since)| *version == held && *since <= now)
+        .map(|(_, since)| since);
+    let Some(since) = since else {
+        context
+            .memory
+            .keep(NEWER_SINCE, &json!([held, now]).to_string());
+        return 0.0;
+    };
+    // Seconds of a few days, far below what a float holds exactly.
+    #[allow(clippy::cast_precision_loss)]
+    let hours = (now - since) as f64 / 3600.0;
+    hours
 }
 
 /// The version a `ClamAV` database names in its own header, the third field
@@ -278,10 +313,11 @@ fn published(resolver: SocketAddr) -> Result<u32, String> {
 /// What the newest daily database, by its name and age in hours, says of
 /// how current the signatures are: files that exist are not yet signatures
 /// that are current. One that is days old is current where `behind` finds
-/// that `ClamAV` has published none since; it is asked of no other.
+/// that `ClamAV` has published none since, or one so lately that freshclam
+/// may yet fetch it; it is asked of no other.
 fn current(
     daily: Option<(&str, f64)>,
-    behind: impl FnOnce() -> Result<Option<(u32, u32)>, String>,
+    behind: impl FnOnce() -> Result<Option<(u32, u32, f64)>, String>,
 ) -> (State, Option<String>) {
     match daily {
         None => (
@@ -302,11 +338,13 @@ fn current(
         ),
         Some((name, hours)) if hours > STALE_AFTER_HOURS => match behind() {
             Ok(None) => (State::Ok, None),
-            Ok(Some((held, published))) => (
+            Ok(Some((_, _, seen))) if seen <= FETCHED_WITHIN_HOURS => (State::Ok, None),
+            Ok(Some((held, published, _))) => (
                 State::Warning,
                 Some(format!(
                     "{name} was last updated {hours:.0} hours ago and is version {held}; ClamAV \
-                     has published version {published} since, so the updates do not arrive."
+                     published version {published} more than {FETCHED_WITHIN_HOURS:.0} hours ago, \
+                     so the updates do not arrive."
                 )),
             ),
             Err(why) => (

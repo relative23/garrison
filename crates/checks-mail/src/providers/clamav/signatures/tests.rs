@@ -175,36 +175,73 @@ fn an_old_daily_database_warns_only_where_clamav_has_published_a_newer_one() {
     let context = context(&config, &runner);
     let checked = SystemTime::UNIX_EPOCH
         + Duration::from_secs(u64::try_from(context.now.as_second()).unwrap());
-    let card = |hours: u64, resolver: SocketAddr| {
+    // What the collector keeps from one run to the next.
+    let memory = crate::testing::Remembered::default();
+    // The card `later` hours after the tests' clock, the file `hours` old then.
+    let card_at = |later: u64, hours: u64, resolver: SocketAddr| {
         let file = std::fs::File::options().write(true).open(&daily).unwrap();
-        file.set_modified(checked - Duration::from_secs(hours * 3600))
-            .unwrap();
+        file.set_modified(
+            checked + Duration::from_secs(later * 3600) - Duration::from_secs(hours * 3600),
+        )
+        .unwrap();
         let provider = Clamav::new(&table(&format!(
             "type = \"clamav\"\nmilter_config = \"{0}/milter.conf\"\nclamd_config = \"{0}/scan.conf\"\ndatabase_directory = \"{0}\"",
             directory.path().display()
         )))
         .unwrap()
         .with_resolver(resolver);
+        let later = i64::try_from(later).unwrap() * 3600;
+        let context = Context {
+            now: time::Timestamp::from_second(context.now.as_second() + later).unwrap(),
+            memory: &memory,
+            ..crate::testing::context(&config, &runner)
+        };
         provider.collect(&context).unwrap().observations.remove(1)
     };
+    let card = |hours: u64, resolver: SocketAddr| card_at(0, hours, resolver);
     // ClamAV has published nothing since: the database is days old and the
     // newest there is.
     let (address, served) = resolver(Some("1.4.7:63:28194:1795777200:1:90:49192:339"));
     let newest = card(52, address);
     assert_eq!((newest.state, newest.findings.len()), (State::Ok, 0));
     assert_eq!(served.join().unwrap(), "current.cvd.clamav.net.");
-    // Two newer ones were published and did not arrive.
+    // Two newer ones are published. Seen for the first time, and five hours
+    // later, they may be on their way: freshclam looks every two hours by
+    // default, and a download that fails is tried at its next look.
+    for (later, hours) in [(0, 52), (5, 57)] {
+        let (address, served) = resolver(Some("1.4.7:63:28196:1795777200:1:90:49192:339"));
+        let published = card_at(later, hours, address);
+        assert_eq!(
+            (published.state, published.findings.len()),
+            (State::Ok, 0),
+            "{later}"
+        );
+        served.join().unwrap();
+    }
+    // Seven hours after the first sight they did not arrive.
     let (address, served) = resolver(Some("1.4.7:63:28196:1795777200:1:90:49192:339"));
-    let behind = card(52, address);
+    let behind = card_at(7, 59, address);
     assert_eq!(behind.state, State::Warning);
     assert_eq!(
         behind.findings,
         [
-            "daily.cld was last updated 52 hours ago and is version 28194; ClamAV has published \
-          version 28196 since, so the updates do not arrive."
+            "daily.cld was last updated 59 hours ago and is version 28194; ClamAV published \
+          version 28196 more than 6 hours ago, so the updates do not arrive."
         ]
     );
     served.join().unwrap();
+    // They arrived, and days later the next one is published: its six hours
+    // begin with its own first sight, not with the one remembered.
+    let mut fetched = std::fs::read(&daily).unwrap();
+    fetched[35..40].copy_from_slice(b"28196");
+    std::fs::write(&daily, fetched).unwrap();
+    let (address, served) = resolver(Some("1.4.7:63:28197:1795777200:1:90:49192:339"));
+    let next = card_at(120, 50, address);
+    assert_eq!((next.state, next.findings.len()), (State::Ok, 0));
+    served.join().unwrap();
+    let mut first = std::fs::read(&daily).unwrap();
+    first[35..40].copy_from_slice(b"28194");
+    std::fs::write(&daily, first).unwrap();
     // The resolver cannot say: the card warns and says what it does not know.
     let (address, served) = resolver(None);
     let unasked = card(52, address);

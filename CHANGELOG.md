@@ -6,6 +6,17 @@ Notable changes for operators and users. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The card "Signature databases" no longer warns in the hours between a
+  daily database's publication and freshclam's next look. After days without
+  a new database, as from 2026-11-25 to 28, the card held the old one against
+  ClamAV's record the moment a new one was published, and said that the
+  updates do not arrive, minutes before freshclam fetched it. It now warns
+  once a newer database has been published for six hours and is still not
+  there: freshclam looks every two hours by default, and tries a download
+  that failed at its next look ([clamav](docs/operator/checks.md#clamav)).
+
 ## [0.4.0] - 2026-11-28
 
 ### Upgrade notes

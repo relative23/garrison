@@ -600,10 +600,12 @@ newest one ClamAV has published, since ClamAV publishes none on some days.
 The card "Signature databases" reads the version in the file's own header
 and asks this host's resolver for the record freshclam asks,
 `current.cvd.clamav.net`. Where that names the same version, the card stays
-in order; where it names a newer one, the card warns with both versions,
-since the updates do not arrive; and where the file names no version or the
-record cannot be asked, the card warns and says which. A database of the
-last two days is asked about nowhere.
+in order. Where it names a newer one, the card waits six hours from the
+collection run that first saw it, since freshclam looks every two hours by
+default and tries a download that failed at its next look; after that it
+warns with both versions, since the updates do not arrive. Where the file
+names no version or the record cannot be asked, the card warns and says
+which. A database of the last two days is asked about nowhere.
 
 Where `fangfrisch_database` names Fangfrisch's database, the card
 "Signature databases" shows when Fangfrisch last checked each file, from
