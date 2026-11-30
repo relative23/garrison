@@ -6,12 +6,8 @@ xtask = "run --quiet --package xtask --"
 # well: build tooling, test fixtures, and the installer and the Stalwart
 # setup, which change a real host and are tested there. `cargo coverage --html`
 # writes a report to target/llvm-cov/html.
-coverage = [
-  "llvm-cov",
-  "--workspace",
-  "--locked",
-  "--ignore-filename-regex",
-  "(^|/)(xtask|crates/testing)/|crates/garrison/src/(install|setup)/",
-  "--fail-under-lines",
-  "90",
-]
+# One string, not a list: cargo joins a list with the same alias of a
+# `.cargo/config.toml` in a folder above. A git worktree inside the checkout
+# has one above it, and the tool then got every argument twice ("unrecognized
+# subcommand llvm-cov").
+coverage = "llvm-cov --workspace --locked --ignore-filename-regex (^|/)(xtask|crates/testing)/|crates/garrison/src/(install|setup)/ --fail-under-lines 90"
