@@ -26,7 +26,12 @@ use serde_json::{Value, json};
 /// 1.2.x), newest first, each pinned by the digest of its image. `start`
 /// takes the first unless it is given another. The contract job in
 /// `.github/workflows/ci.yml` runs every one of them.
-const IMAGES: [(&str, &str); 2] = [
+const IMAGES: [(&str, &str); 3] = [
+    (
+        "1.2.2",
+        "stalwartlabs/stalwart:v1.2.2\
+         @sha256:7e81ee9912eb3b45eee2e5b75c3c85b316162fdb88257c22a891506d19e4ffa2",
+    ),
     (
         "1.2.1",
         "stalwartlabs/stalwart:v1.2.1\
@@ -44,7 +49,7 @@ const IMAGES: [(&str, &str); 2] = [
 /// `.github/workflows/ci.yml` runs it while it is none of [`IMAGES`], so the
 /// pull request shows whether Garrison still fits before the release becomes
 /// a supported one (CONTRIBUTING.md, "Supporting a new Stalwart release").
-const NEWEST: &str = "stalwartlabs/stalwart:v1.2.1@sha256:ed3153af935f0125ed0424b2a6d7d5891915a9249189dda76860a27f906b64ea";
+const NEWEST: &str = "stalwartlabs/stalwart:v1.2.2@sha256:7e81ee9912eb3b45eee2e5b75c3c85b316162fdb88257c22a891506d19e4ffa2";
 const NAME: &str = "garrison-lab-stalwart";
 const PORT: u16 = 18180;
 const RECOVERY: &str = "contract-recovery:Contract-Recovery-2026";
@@ -284,7 +289,10 @@ mod tests {
         }
         assert_eq!(
             image(Some("0.16.0")),
-            Err("no supported Stalwart release \"0.16.0\"; the lab has 1.2.1, 1.2.0".to_owned())
+            Err(
+                "no supported Stalwart release \"0.16.0\"; the lab has 1.2.2, 1.2.1, 1.2.0"
+                    .to_owned()
+            )
         );
     }
 
