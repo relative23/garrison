@@ -6,6 +6,26 @@ Notable changes for operators and users. The format follows
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-09
+
+### Security
+
+- Updated `serde_json` to 1.0.157, addressing RUSTSEC-2026-0649,
+  RUSTSEC-2026-0650 and RUSTSEC-2026-0659, and moved `serde` (1.0.230) and
+  `pin-project-lite` (0.2.19) off yanked releases.
+- Updated frontend and browser-test development dependencies (`eslint`
+  10.16.0, `typescript-eslint` 8.75.0, `cross-spawn` 7.1.2, `minimatch`
+  11.0.12, `@sentry/node` 11.24.0, `glob` 14.0.9, `ws` 8.23.1) for
+  GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f,
+  GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-qxr8-q827-836c,
+  GHSA-c6wh-w8c3-cv3g and GHSA-37g9-w4hg-h9qr. None of these packages ships
+  in the release archives.
+
+### Changed
+
+- Contract tests now run against Stalwart 1.2.2, 1.2.3 and 1.2.4 beside
+  1.2.0 and 1.2.1.
+
 ## [0.4.1] - 2026-11-30
 
 ### Fixed
@@ -818,7 +838,8 @@ The first release.
 - **Releases.** Reproducible static archives for x86_64 and aarch64, each
   with the third-party notices and a CycloneDX SBOM.
 
-[Unreleased]: https://github.com/relative23/garrison/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/relative23/garrison/compare/v0.4.2...HEAD
+[0.4.2]: https://github.com/relative23/garrison/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/relative23/garrison/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/relative23/garrison/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/relative23/garrison/compare/v0.3.0...v0.3.1
