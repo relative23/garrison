@@ -63,12 +63,12 @@ rustix = { version = "1.1.5", features = ["fs", "net", "process", "time"] }
 # system's trust store.
 rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
 rustls-native-certs = "0.8.5"
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
 # preserve_order: stored JSON keeps the order in which fields were written.
 # float_roundtrip: a number is read as the nearest double, so a value that was
 # written is the same value when it is read again; without it serde_json may
 # be one unit in the last place off for long or large numbers.
-serde_json = { version = "1.0.154", features = ["float_roundtrip", "preserve_order"] }
+serde_json = { version = "1.0.157", features = ["float_roundtrip", "preserve_order"] }
 sha2 = "0.11.1"
 # Comparisons in constant time (core::constant_time); rustls already brings it.
 subtle = { version = "2.6.1", default-features = false }
