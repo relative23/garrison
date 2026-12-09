@@ -91,13 +91,6 @@ the API to a web service on 127.0.0.1:8091.
 TypeScript is pinned to 6.0, the last release with the compiler API that
 `typescript-eslint` and `openapi-typescript` need. `openapi-typescript`
 declares only TypeScript 5 as its peer, so `package.json` overrides that range.
-`package.json` also gives the lint tools minimatch 11.0.1, the first release
-without GHSA-g3hv-75wg-m249; the override goes once they require it themselves.
-`e2e/package.json` gives the Sentry plugin inside Lighthouse glob 14.0.2 and
-minimatch 11.0.1, the first releases without GHSA-3g3m-2fjr-6pw4 and
-GHSA-g3hv-75wg-m249. Lighthouse loads Sentry only for error reporting, which
-the measurements leave off; that override goes once the plugin requires a
-fixed glob itself.
 
 ## Checks
 
