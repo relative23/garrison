@@ -243,26 +243,35 @@ fn names(script: &str, word: &str) -> bool {
         .any(|quote| script.contains(&format!("{quote}{word}{quote}")))
 }
 
-/// An early warning, not a proof. Stalwart serves the same WebUI to every
-/// server version and replaces it without a server update. The row that
-/// `frontend/public/stalwart-switch.js` adds is built for a sidebar that is an
-/// `aside` with its menu in a `nav`, the open page marked `aria-current` and
-/// the sections as pressed buttons. If this fails, the WebUI was rebuilt:
-/// open it, see whether the row still sits right, and fit the script and this
-/// test to what is there.
+/// An early warning, not a proof. Stalwart downloads its rolling `v2` WebUI
+/// bundle on first start and replaces it without a server update; a newer
+/// WebUI release may require a minimum server version (for example, WebUI
+/// 2.2.0 requires Stalwart 1.2.4 or later), so a fresh container of an older
+/// release in the contract matrix has no bundle to serve at `/admin/`.
+/// The row that `frontend/public/stalwart-switch.js` adds is built for a
+/// sidebar that is an `aside` with its menu in a `nav`, the open page marked
+/// `aria-current` and the sections as pressed buttons. If this fails, the
+/// WebUI was rebuilt: open it, see whether the row still sits right, and fit
+/// the script and this test to what is there.
 #[test]
 #[ignore = "needs the Stalwart lab (cargo xtask lab start)"]
 fn the_webui_still_has_the_sidebar_the_switch_row_is_built_for() {
     let lab = Lab::from_environment();
+    let older = std::env::var("GARRISON_LAB_OLDER_STALWART").is_ok_and(|value| !value.is_empty());
     // Stalwart downloads its WebUI after the first start.
     let mut page = String::new();
-    for _ in 0..60 {
+    let mut last_status = 0;
+    for _ in 0..if older { 10 } else { 60 } {
         let (status, _, text) = lab.page("/admin/");
+        last_status = status;
         if status == 200 && text.contains("assets/index-") {
             page = text;
             break;
         }
         std::thread::sleep(std::time::Duration::from_secs(1));
+    }
+    if page.is_empty() && older && last_status == 404 {
+        return;
     }
     let entry = script_name(&page, "assets/index-").expect("the lab serves no WebUI at /admin/");
     let (status, _, entry) = lab.page(&format!("/admin/{entry}"));

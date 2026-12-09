@@ -241,7 +241,20 @@ fn start(release: Option<&str>) -> Result<(), String> {
     println!("export GARRISON_LAB_SMTP={address}");
     println!("export GARRISON_LAB_CALLBACK_HOST={gateway}");
     println!("export GARRISON_LAB_CONTAINER={NAME}");
+    if is_older_release(image) {
+        println!("export GARRISON_LAB_OLDER_STALWART=1");
+    } else {
+        println!("unset GARRISON_LAB_OLDER_STALWART");
+    }
     Ok(())
+}
+
+/// Whether `image` is older than both the newest supported release
+/// (`IMAGES[0]`) and [`NEWEST`]. Stalwart's rolling `v2` WebUI bundle may
+/// require a newer server (for example, WebUI 2.2.0 requires 1.2.4+), so
+/// fresh containers of older releases can have no WebUI to serve.
+fn is_older_release(image: &str) -> bool {
+    image != IMAGES[0].1 && image != NEWEST
 }
 
 fn stop() {
@@ -323,6 +336,11 @@ mod tests {
         // A supported release's image is the contract job's to run.
         let supported = IMAGES.iter().any(|(_, image)| *image == NEWEST);
         assert_eq!(unsupported_newest().is_none(), supported);
+        assert!(!is_older_release(IMAGES[0].1));
+        assert!(!is_older_release(NEWEST));
+        for (_, pinned) in &IMAGES[1..] {
+            assert!(is_older_release(pinned));
+        }
     }
 
     /// The README states which lines are supported (as in 1.2.x) and the
