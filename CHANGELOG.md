@@ -6,6 +6,11 @@ Notable changes for operators and users. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Stalwart 1.3.x is supported: contract tests now run against Stalwart
+  1.3.0 beside 1.2.0 to 1.2.4.
+
 ## [0.4.2] - 2026-12-09
 
 ### Security
