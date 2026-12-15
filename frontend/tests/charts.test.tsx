@@ -9,12 +9,17 @@ const series = [
   { key: "imap_connections", label: "IMAP" },
 ];
 
-/** Give each chart a size: jsdom lays nothing out, and Recharts draws nothing at 0 × 0. */
+/**
+ * Give each chart a size: jsdom lays nothing out, and Recharts draws nothing at 0 × 0. Recharts reads the
+ * layout size, clientWidth and clientHeight, of its responsive container.
+ */
 beforeEach(() => {
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
-    const chart = this.classList.contains("recharts-responsive-container");
-    return { width: chart ? 600 : 0, height: chart ? 220 : 0 } as DOMRect;
-  });
+  const size = (chart: number) =>
+    function (this: HTMLElement) {
+      return this.classList.contains("recharts-responsive-container") ? chart : 0;
+    };
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(size(600));
+  vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(size(220));
 });
 
 function draw(kind: "line" | "bar", from: number, to: number) {
