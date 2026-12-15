@@ -22,6 +22,14 @@ fn urls_split_into_scheme_host_port_and_path() {
     assert!(split("https://:443/").is_err());
 }
 
+/// rustls's own provider, aws-lc-rs, asks for post-quantum key exchange first.
+#[test]
+fn tls_offers_post_quantum_key_exchange_first() {
+    let config = client_config(&Arc::new(RootCertStore::empty()), None).unwrap();
+    let first = config.crypto_provider().kx_groups[0].name();
+    assert_eq!(first, rustls::NamedGroup::X25519MLKEM768);
+}
+
 #[test]
 fn the_origin_of_a_url() {
     assert_eq!(
