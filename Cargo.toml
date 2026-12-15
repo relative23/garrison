@@ -56,7 +56,7 @@ minisign-verify = "0.3.0"
 nix = { version = "0.32.0", default-features = false, features = ["poll", "signal", "socket"] }
 # Test certificates are made at run time; no key material is stored. Tests only.
 rcgen = { version = "0.14.10", default-features = false, features = ["crypto", "pem", "ring"] }
-rusqlite ={ version = "0.41.1", features = ["backup", "bundled", "hooks"] }
+rusqlite ={ version = "0.44.0", features = ["backup", "bundled", "hooks"] }
 # The time feature reads CLOCK_MONOTONIC, which systemd times a unit's start by.
 rustix = { version = "1.1.5", features = ["fs", "net", "process", "time"] }
 # TLS probes and mail submission (checks, collector, doctor), with ring and the

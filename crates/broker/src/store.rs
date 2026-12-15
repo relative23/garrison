@@ -5,7 +5,7 @@ use std::path::Path;
 use garrison_core::config::Database;
 use garrison_core::sqlite::{self, Migration, SqliteError};
 use garrison_core::time;
-use rusqlite::types::{FromSql, FromSqlError, FromSqlResult, ToSql, ToSqlOutput, ValueRef};
+use rusqlite::types::{Assign, FromSql, FromSqlError, FromSqlResult, ToSql, ValueRef};
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
 
@@ -83,8 +83,8 @@ impl JobStatus {
 }
 
 impl ToSql for JobStatus {
-    fn to_sql(&self) -> rusqlite::Result<ToSqlOutput<'_>> {
-        Ok(self.as_str().into())
+    fn to_sql(&self, assign: Assign<'_>) -> rusqlite::Result<()> {
+        self.as_str().to_sql(assign)
     }
 }
 
