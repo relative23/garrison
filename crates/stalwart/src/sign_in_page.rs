@@ -2,9 +2,10 @@
 //!
 //! Garrison sends everybody to [`PATH`] under the issuer. The page is HTML
 //! that loads scripts and style sheets of its own, named in `script` and
-//! `link` tags, and is of use only if those reach Stalwart as well: a proxy
-//! that passes the page but not its files leaves a page that shows and does
-//! nothing. `garrison doctor` and the `sign-in` check read the page with these
+//! `link` tags, and from Stalwart 1.3.0 its texts, which its script fetches
+//! beside itself under a name the page gives in `data-l10n`. It is of use only
+//! if those reach Stalwart as well: a proxy that passes the page but not its
+//! files leaves a page that shows and does nothing. `garrison doctor` and the `sign-in` check read the page with these
 //! functions; the contract test holds them against the page of every supported
 //! release.
 
@@ -60,7 +61,13 @@ fn encode(text: &str) -> String {
 pub enum Kind {
     Script,
     Style,
+    /// The page's texts, fetched by its script.
+    Texts,
 }
+
+/// The texts asked for: those the page falls back to, and without which it
+/// shows only "This page could not be loaded" (measured on 1.3.0).
+const LANGUAGE: &str = "en-US";
 
 /// The value of the attribute `name` in the text of one tag.
 fn attribute<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
@@ -94,11 +101,27 @@ fn attribute<'a>(tag: &'a str, name: &str) -> Option<&'a str> {
     None
 }
 
-/// The scripts and style sheets a page loads, as the page writes them: `src`
-/// of its script tags and `href` of its style sheet links.
+/// Where Stalwart's page script `ui-<12 hex digits>.js` at `reference`
+/// fetches the texts named `name`: beside itself, as the script finds its
+/// own folder.
+fn texts(reference: &str, name: &str) -> Option<String> {
+    let path = reference.split('?').next().unwrap_or("");
+    let (folder, file) = path.split_at(path.rfind('/').map_or(0, |slash| slash + 1));
+    let hash = file.strip_prefix("ui-")?.strip_suffix(".js")?;
+    (hash.len() == 12
+        && hash
+            .bytes()
+            .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f')))
+    .then(|| format!("{folder}ui-l10n-{name}-{LANGUAGE}.json"))
+}
+
+/// The files a page loads, as the page writes them: `src` of its script tags,
+/// `href` of its style sheet links and, where its `html` tag names texts in
+/// `data-l10n`, the texts its page script fetches.
 #[must_use]
 pub fn files(html: &str) -> Vec<(Kind, String)> {
     let mut found = Vec::new();
+    let mut named_texts = None;
     for piece in html.split('<').skip(1) {
         let tag = piece.split('>').next().unwrap_or("");
         let name = tag
@@ -107,6 +130,10 @@ pub fn files(html: &str) -> Vec<(Kind, String)> {
             .unwrap_or("")
             .to_ascii_lowercase();
         let reference = match name.as_str() {
+            "html" => {
+                named_texts = attribute(tag, "data-l10n").filter(|texts| !texts.is_empty());
+                None
+            }
             "script" => attribute(tag, "src").map(|value| (Kind::Script, value)),
             "link" => attribute(tag, "rel")
                 .filter(|rel| {
@@ -123,6 +150,12 @@ pub fn files(html: &str) -> Vec<(Kind, String)> {
             found.push((kind, value.to_owned()));
         }
     }
+    let fetched = named_texts.and_then(|name| {
+        found.iter().find_map(|(kind, reference)| {
+            (*kind == Kind::Script).then(|| texts(reference, name))?
+        })
+    });
+    found.extend(fetched.map(|texts| (Kind::Texts, texts)));
     found
 }
 
@@ -144,6 +177,7 @@ pub fn media_fits(kind: Kind, content_type: &str) -> bool {
     match kind {
         Kind::Script => media.contains("javascript") || media.contains("ecmascript"),
         Kind::Style => media.starts_with("text/css"),
+        Kind::Texts => media.starts_with("application/json"),
     }
 }
 
@@ -157,6 +191,10 @@ mod tests {
     const STALWART: &str = r#"<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8">
 <title>Sign in</title> <link rel="stylesheet" href="/ui-c2d53b4371a7.css">
 <script src="/ui-c2d53b4371a7.js"></script> <style>.app-header{display:flex}</style></head>"#;
+    /// The head of Stalwart 1.3.0's sign-in page, as it is served.
+    const STALWART_1_3: &str = r#"<!DOCTYPE html> <html lang="en" data-l10n="9b02f1bf7525"> <head>
+<meta charset="UTF-8"> <title></title> <link rel="stylesheet" href="/ui-034dbe979768.css">
+<script src="/ui-034dbe979768.js"></script> <style>.app-header{display:flex}</style></head>"#;
 
     #[test]
     fn a_page_names_its_scripts_and_style_sheets() {
@@ -179,6 +217,45 @@ mod tests {
             ]
         );
         assert_eq!(files("no tags at all"), []);
+    }
+
+    #[test]
+    fn a_page_that_names_texts_loads_them_beside_its_page_script() {
+        assert_eq!(
+            files(STALWART_1_3),
+            [
+                (Kind::Style, "/ui-034dbe979768.css".to_owned()),
+                (Kind::Script, "/ui-034dbe979768.js".to_owned()),
+                (Kind::Texts, "/ui-l10n-9b02f1bf7525-en-US.json".to_owned()),
+            ]
+        );
+        let texts = |page: &str| {
+            files(page)
+                .into_iter()
+                .filter(|(kind, _)| *kind == Kind::Texts)
+                .map(|(_, name)| name)
+                .collect::<Vec<_>>()
+        };
+        // Beside the script wherever it lies, also with a query after it.
+        assert_eq!(
+            texts("<html data-l10n=t><script src='/auth/ui-0123456789ab.js?v=1'></script>"),
+            ["/auth/ui-l10n-t-en-US.json"]
+        );
+        assert_eq!(
+            texts("<html data-l10n=t><script src=ui-0123456789ab.js></script>"),
+            ["ui-l10n-t-en-US.json"]
+        );
+        // No texts without a name for them or without Stalwart's page script.
+        for page in [
+            "<html><script src=/ui-0123456789ab.js></script>",
+            "<html data-l10n=''><script src=/ui-0123456789ab.js>",
+            "<html data-l10n=t><script src=/app.js></script>",
+            "<html data-l10n=t><script src=/ui-0123456789AB.js>",
+            "<html data-l10n=t><script src=/ui-0123456789a.js>",
+            "<html data-l10n=t><link rel=stylesheet href=/ui-0123456789ab.js>",
+        ] {
+            assert!(texts(page).is_empty(), "{page}");
+        }
     }
 
     #[test]
@@ -232,11 +309,13 @@ mod tests {
         assert!(media_fits(Kind::Script, "text/javascript; charset=utf-8"));
         assert!(media_fits(Kind::Script, "Application/JavaScript"));
         assert!(media_fits(Kind::Style, "text/css; charset=utf-8"));
+        assert!(media_fits(Kind::Texts, "application/json; charset=utf-8"));
         // What a webmail or a proxy's error page answers instead.
         assert!(!media_fits(Kind::Script, "text/html; charset=utf-8"));
         assert!(!media_fits(Kind::Style, "text/html"));
         assert!(!media_fits(Kind::Style, "text/javascript"));
         assert!(!media_fits(Kind::Script, ""));
+        assert!(!media_fits(Kind::Texts, "text/html; charset=utf-8"));
     }
 
     #[test]
@@ -250,6 +329,9 @@ mod tests {
             " src",
             " href",
             " rel",
+            "html",
+            " data-l10n",
+            "/ui-0123456789ab.js",
             "=",
             "\"",
             "'",

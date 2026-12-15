@@ -11,6 +11,14 @@ Notable changes for operators and users. The format follows
 - Stalwart 1.3.x is supported: contract tests now run against Stalwart
   1.3.0 beside 1.2.0 to 1.2.4.
 
+### Fixed
+
+- The `sign-in` check and `garrison doctor` also ask for the texts that
+  Stalwart 1.3.0's sign-in page fetches from its script
+  (`/ui-l10n-<name>-en-US.json`). A proxy that passed the page, its script
+  and its style sheet but not the texts left a page that showed only "This
+  page could not be loaded", while both reported the page in order.
+
 ## [0.4.2] - 2026-12-09
 
 ### Security

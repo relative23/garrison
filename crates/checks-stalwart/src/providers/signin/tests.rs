@@ -171,6 +171,41 @@ fn a_page_whose_files_go_elsewhere_is_a_failure_that_names_them() {
 }
 
 #[test]
+fn a_page_whose_texts_go_elsewhere_is_a_failure_that_names_them() {
+    // Stalwart 1.3.0's page, whose script fetches its texts, behind a proxy
+    // that passes the script and the style sheet but sends the texts to a
+    // webmail, as on the reference host on 2026-12-15.
+    let stalwart = r#"<html lang="en" data-l10n="9b02f1bf7525"><title></title>
+<link rel="stylesheet" href="/ui-034dbe979768.css"><script src="/ui-034dbe979768.js"></script>"#;
+    let public = |texts| {
+        vec![
+            html(stalwart),
+            file(200, "text/css; charset=utf-8", "a{}"),
+            file(200, "text/javascript; charset=utf-8", "1"),
+            texts,
+        ]
+    };
+    let webmail = file(404, "text/html; charset=utf-8", "<html>not found</html>");
+    let (examined, page, _) = served(public(webmail), vec![html(stalwart)]);
+    assert_eq!(examined.state, State::Failed);
+    assert_eq!(
+        examined.what,
+        format!(
+            "Stalwart's sign-in page {page} cannot load \
+             /ui-l10n-9b02f1bf7525-en-US.json (404, text/html; charset=utf-8)"
+        )
+    );
+    assert_eq!(examined.files, Some(3));
+    let texts = file(200, "application/json; charset=utf-8", "{}");
+    let (examined, page, _) = served(public(texts), vec![html(stalwart)]);
+    assert_eq!(examined.state, State::Ok, "{examined:?}");
+    assert_eq!(
+        examined.what,
+        format!("{page} shows Stalwart's sign-in page, which gets the 3 files it loads")
+    );
+}
+
+#[test]
 fn a_page_of_one_piece_is_stalwarts_only_if_it_is_the_same() {
     let (examined, page, _) = served(vec![html(ONE_PIECE)], vec![html(ONE_PIECE)]);
     assert_eq!(

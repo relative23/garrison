@@ -2,10 +2,10 @@
 //! to Garrison there. Two things go wrong behind a proxy while every other
 //! check still passes. The issuer's name is often shared: a webmail or another
 //! application may answer the same address with a sign-in page of its own, one
-//! that loads without a fault. And the page is of use only if the scripts and
-//! style sheets it names reach Stalwart as well. So the page behind the public
-//! name is held against the page Stalwart serves itself, whatever else is
-//! installed beside it, and every file it names is asked for. What the page is
+//! that loads without a fault. And the page is of use only if the scripts,
+//! style sheets and texts it loads reach Stalwart as well. So the page behind
+//! the public name is held against the page Stalwart serves itself, whatever
+//! else is installed beside it, and every file it loads is asked for. What the page is
 //! expected to look like is `garrison_stalwart::sign_in_page`.
 //!
 //! `garrison doctor` examines the page when it is called. The check `sign-in`
@@ -450,7 +450,7 @@ impl Provider for SignIn {
         })?
         .with_scope(
             "Stalwart's sign-in page under the issuer's name, as a visitor's browser loads it, \
-             with the scripts and style sheets it names; asked every five minutes, and in \
+             with the scripts, style sheets and texts it loads; asked every five minutes, and in \
              every run while it is not in order.",
         )
         .with_fields(vec![

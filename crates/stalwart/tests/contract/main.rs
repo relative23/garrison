@@ -19,7 +19,7 @@ use garrison_stalwart::permissions::{
     ACCOUNT_PROPERTIES, AUTHENTICATION_PROPERTIES, Account, Authentication, Native,
     ROLE_PROPERTIES, Role, RoleIds, account_rights, evaluate, is_verified_scope, native_rights,
 };
-use garrison_stalwart::sign_in_page;
+use garrison_stalwart::sign_in_page::{self, Kind};
 use garrison_testing::lab::{Lab, random_hex, unique};
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
@@ -384,10 +384,11 @@ fn named_files(html: &str) -> BTreeSet<&str> {
 }
 
 /// Whatever script or style sheet the page everybody signs in on names, it
-/// must name in the tags that `garrison doctor` reads, and Stalwart must
-/// serve each as what it is. If this fails, the page was rebuilt: a doctor
-/// that misses a file
-/// would call a page in order that a proxy has cut off from it.
+/// must name in the tags that `garrison doctor` reads, its script must fetch
+/// texts exactly where the page names them for it (`data-l10n`, from 1.3.0),
+/// and Stalwart must serve each file as what it is. If this fails, the page
+/// was rebuilt: a doctor that misses a file would call a page in order that a
+/// proxy has cut off from it.
 #[test]
 #[ignore = "needs the Stalwart lab (cargo xtask lab start)"]
 fn the_sign_in_page_names_files_that_stalwart_serves() {
@@ -396,23 +397,34 @@ fn the_sign_in_page_names_files_that_stalwart_serves() {
     assert_eq!(status, 200, "{}", sign_in_page::PATH);
     assert!(media.starts_with("text/html"), "{media}");
     let files = sign_in_page::files(&html);
-    let read: BTreeSet<&str> = files.iter().map(|(_, name)| name.as_str()).collect();
+    let read: BTreeSet<&str> = files
+        .iter()
+        .filter(|(kind, _)| *kind != Kind::Texts)
+        .map(|(_, name)| name.as_str())
+        .collect();
     assert_eq!(
         named_files(&html),
         read,
         "the sign-in page names files outside the tags the doctor reads"
     );
     let page = format!("{}{}", lab.url, sign_in_page::PATH);
+    let mut fetches_texts = false;
     for (kind, reference) in &files {
         let address = sign_in_page::address(&page, reference)
             .unwrap_or_else(|| panic!("{reference} is not on Stalwart's own host"));
         let path = address.strip_prefix(&lab.url).unwrap();
-        let (status, media, _) = lab.page(path);
+        let (status, media, body) = lab.page(path);
         assert_eq!(status, 200, "{path}");
         assert!(
             sign_in_page::media_fits(*kind, &media),
             "{path} is served as {media}"
         );
+        fetches_texts |= *kind == Kind::Script && body.contains("\"/ui-l10n-\"");
     }
+    assert_eq!(
+        fetches_texts,
+        files.iter().any(|(kind, _)| *kind == Kind::Texts),
+        "the page's script fetches texts, or the page names texts, but not both"
+    );
     println!("the sign-in page names {} files", files.len());
 }
