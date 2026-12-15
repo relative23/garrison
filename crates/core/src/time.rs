@@ -81,7 +81,10 @@ pub fn parse_written(text: &str) -> Option<Written> {
     let instant = parse(text)?;
     let numeric = text.trim_ascii().replace('Z', "+00:00");
     let civil = PARSER.parse_datetime(&numeric).ok()?;
-    let local = civil.to_zoned(jiff::tz::TimeZone::UTC).ok()?.timestamp();
+    let local = civil
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC)
+        .ok()?
+        .timestamp();
     let offset = i32::try_from(local.as_second() - instant.as_second()).ok()?;
     Some(Written { instant, offset })
 }
@@ -110,7 +113,7 @@ pub fn parse_naive_utc(text: &str) -> Option<Timestamp> {
     static PARSER: DateTimeParser = DateTimeParser::new();
     let civil = PARSER.parse_datetime(text.trim_ascii()).ok()?;
     civil
-        .to_zoned(jiff::tz::TimeZone::UTC)
+        .to_zoned_datetime(jiff::tz::TimeZone::UTC)
         .ok()
         .map(|zoned| zoned.timestamp())
 }

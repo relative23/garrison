@@ -42,7 +42,7 @@ divan = "0.1.21"
 getrandom = "0.4.3"
 hmac = "0.13.0"
 # UTC timestamps only; no time zone database.
-jiff = { version = "0.2.38", default-features = false, features = ["std"] }
+jiff = { version = "1.1.1", default-features = false, features = ["std"] }
 # Operator-written version patterns; no Unicode tables needed.
 regex-lite = "0.1.9"
 # Takes over the socket systemd passes to the broker, without unsafe code here.
