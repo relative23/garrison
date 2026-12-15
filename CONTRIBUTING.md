@@ -153,6 +153,11 @@ them. Renovate moves `NEWEST` to each new release and to a new
 image of the same release at any time, outside the weekly schedule, so its pull request
 shows whether Garrison still fits.
 
+`.github/workflows/codeql.yml` runs GitHub's CodeQL over the Rust code, the
+TypeScript interface and the workflows, on every push to `main`, on pull
+requests and once a week. Its findings show under the repository's Security
+tab; read each one, and mend it or say in the review why it does not apply.
+
 ## Tests
 
 Test what a user or an attacker can observe: permissions, refused input,
