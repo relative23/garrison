@@ -13,6 +13,11 @@ cargo-fuzz = true
 
 [workspace]
 
+# As in the release (the workspace's Cargo.toml): an integer overflow panics
+# instead of wrapping, so that one the product would fail on is found here.
+[profile.release]
+overflow-checks = true
+
 [dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "tokio"] }
 garrison-broker = { path = "../crates/broker" }
