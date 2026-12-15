@@ -214,12 +214,31 @@ fn pack(dist: &Path, name: &str, epoch: &str) -> Result<PathBuf, String> {
     Ok(archive)
 }
 
+/// rustc names the standard library's sources `/rustc/<commit>/library/…`,
+/// but where the toolchain's rust-src component is installed (an editor may
+/// add it) it writes that copy's local path into panic messages instead. Map
+/// it back, so the binary names no path of this machine and comes out alike
+/// with or without the component.
+fn standard_library_sources(sysroot: &str, rustc_version: &str) -> Result<String, String> {
+    let commit = rustc_version
+        .lines()
+        .find_map(|line| line.strip_prefix("commit-hash: "))
+        .ok_or("rustc -vV names no commit hash")?;
+    Ok(format!(
+        "--remap-path-prefix={sysroot}/lib/rustlib/src/rust=/rustc/{commit}"
+    ))
+}
+
 fn binary(root: &Path, triple: &str, epoch: &str) -> Result<PathBuf, String> {
     let cargo_home = std::env::var("CARGO_HOME")
         .unwrap_or_else(|_| format!("{}/.cargo", std::env::var("HOME").unwrap_or_default()));
+    let rustc =
+        |arguments: &[&str]| output(Command::new("rustc").args(arguments).current_dir(root));
+    let standard_library =
+        standard_library_sources(&rustc(&["--print", "sysroot"])?, &rustc(&["-vV"])?)?;
     // Paths of this machine must not end up in panic messages of the binary.
     let flags = format!(
-        "--remap-path-prefix={}=/build --remap-path-prefix={cargo_home}=/cargo",
+        "--remap-path-prefix={}=/build --remap-path-prefix={cargo_home}=/cargo {standard_library}",
         root.display()
     );
     run(
@@ -409,6 +428,24 @@ mod tests {
         assert!(packed.is_err(), "{packed:?}");
         let left: Vec<_> = fs::read_dir(dist.path()).unwrap().flatten().collect();
         assert!(left.is_empty(), "{left:?}");
+    }
+
+    #[test]
+    fn the_standard_librarys_local_sources_map_to_rustcs_own_path() {
+        let version = "rustc 1.100.1 (20ddd0171 2026-11-25)\nbinary: rustc\n\
+            commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\n";
+        assert_eq!(
+            standard_library_sources("/home/someone/.rustup/toolchains/1.100.1", version),
+            Ok(
+                "--remap-path-prefix=/home/someone/.rustup/toolchains/1.100.1/lib/rustlib/src/rust\
+                =/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf"
+                    .to_owned()
+            )
+        );
+        assert_eq!(
+            standard_library_sources("/sysroot", "rustc 1.100.1 (20ddd0171 2026-11-25)"),
+            Err("rustc -vV names no commit hash".to_owned())
+        );
     }
 
     #[test]
