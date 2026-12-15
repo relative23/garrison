@@ -25,7 +25,7 @@ const ZIGBUILD: &str = "cargo-zigbuild 0.23.4";
 /// brotli (`frontend/precompress.mjs`), so it is build input too. Its release
 /// line is pinned, as the Release workflow and `engines` in
 /// `frontend/package.json` name it; raise all three together.
-const NODE: u32 = 24;
+const NODE: u32 = 26;
 /// npm installs exactly what `frontend/package-lock.json` names, so a newer
 /// one than Node.js brings builds the same interface.
 const NPM: u32 = 11;
@@ -417,14 +417,14 @@ mod tests {
 
     #[test]
     fn node_and_npm_are_held_to_their_release_lines() {
-        let node = |found| fits("node", found, NODE, false, "Node.js 24");
-        assert_eq!(node("v24.0.0"), Ok(()));
-        assert_eq!(node("v24.22.3"), Ok(()));
-        assert_eq!(node("24"), Ok(()));
-        for other in ["v22.11.0", "v26.1.0", "v2.4.0", ""] {
+        let node = |found| fits("node", found, NODE, false, "Node.js 26");
+        assert_eq!(node("v26.0.0"), Ok(()));
+        assert_eq!(node("v26.15.0"), Ok(()));
+        assert_eq!(node("26"), Ok(()));
+        for other in ["v24.22.3", "v28.1.0", "v2.6.0", ""] {
             assert_eq!(
                 node(other),
-                Err(format!("node: found {other}, need Node.js 24")),
+                Err(format!("node: found {other}, need Node.js 26")),
                 "{other}"
             );
         }
@@ -443,9 +443,9 @@ mod tests {
 
     #[test]
     fn a_missing_tool_is_named_with_what_is_needed() {
-        let error = release_line("garrison-no-such-tool", NODE, false, "Node.js 24").unwrap_err();
+        let error = release_line("garrison-no-such-tool", NODE, false, "Node.js 26").unwrap_err();
         assert!(
-            error.starts_with("garrison-no-such-tool is required (Node.js 24): "),
+            error.starts_with("garrison-no-such-tool is required (Node.js 26): "),
             "{error}"
         );
     }

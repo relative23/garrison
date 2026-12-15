@@ -525,7 +525,7 @@ One archive per architecture; building it publishes nothing:
 rustup target add aarch64-unknown-linux-musl x86_64-unknown-linux-musl
 cargo install --locked cargo-zigbuild@0.23.4   # cross-linking through Zig
 # Zig 0.17.0 on PATH: https://ziglang.org/download/ (check the sha256 there)
-# Node.js 24 on PATH, with the npm it brings (11) or a newer one
+# Node.js 26 on PATH, with the npm it brings (11) or a newer one
 cargo xtask release                            # dist/garrison-<version>-<arch>.tar.gz
 cargo xtask release aarch64                    # one architecture only
 cargo xtask release --rehearsal                # any tree, for tests; never published
@@ -550,7 +550,7 @@ SBOM in `sbom.cdx.json` (also written next to the archive) and `SHA256SUMS`.
 `cargo xtask sbom` prints the SBOM without a build. The same commit yields
 the same archive; before it builds anything, `cargo xtask release` refuses
 other Zig or cargo-zigbuild versions and a Node.js of another release line
-than 24, because they are part of the build like the compiler, an npm
+than 26, because they are part of the build like the compiler, an npm
 older than 11 and a tar that is not GNU tar.
 
 ### Signing releases
