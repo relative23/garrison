@@ -108,8 +108,7 @@ fn drawn(view: &str) -> Option<&str> {
 fn chosen_theme(app: &App, subject: &str) -> Theme {
     app.store
         .preferences(subject)
-        .map(|preferences| preferences.theme)
-        .unwrap_or_default()
+        .map_or_default(|preferences| preferences.theme)
 }
 
 /// The files that may hold `name` (a page, or the index) for `theme`, best

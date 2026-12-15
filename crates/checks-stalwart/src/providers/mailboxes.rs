@@ -27,7 +27,7 @@ struct Row {
 
 impl Row {
     fn of(account: &MailboxAccount) -> Row {
-        let address = account.email_address.as_ref().map(text).unwrap_or_default();
+        let address = account.email_address.as_ref().map_or_default(text);
         let (used, quota) = (&account.used_disk_quota, &account.quotas.0.max_disk_quota);
         let share = match (used.float(), quota.float()) {
             (Some(used), Some(quota)) if quota != 0.0 => Some(round_one(used / quota * 100.0)),

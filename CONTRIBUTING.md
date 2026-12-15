@@ -80,7 +80,7 @@ cd garrison
 rustup toolchain install                       # the release in rust-toolchain.toml
 cargo install --locked cargo-deny@0.20.2       # license and advisory checks
 cargo install --locked cargo-machete@0.9.2     # unused dependencies
-cargo install --locked cargo-llvm-cov@0.9.1    # coverage of the Rust tests
+cargo install --locked cargo-llvm-cov@0.9.4    # coverage of the Rust tests
 rustup component add llvm-tools                # which cargo-llvm-cov needs
 (cd frontend && npm ci --ignore-scripts)
 ```

@@ -53,11 +53,7 @@ pub(super) fn native_key(
 ) -> Option<String> {
     let source = &config.collector.native_key;
     let read = credentials.read_secret(source);
-    let why = read
-        .as_ref()
-        .err()
-        .map(ToString::to_string)
-        .unwrap_or_default();
+    let why = read.as_ref().err().map_or_default(ToString::to_string);
     if news(memory, KEY_SAID, &why) {
         match &read {
             Ok(_) => log::info!(

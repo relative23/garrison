@@ -87,8 +87,7 @@ pub(super) fn inspect(host: &Host<'_>) -> System {
     let release = host
         .read("/etc/os-release")
         .or_else(|| host.read("/usr/lib/os-release"))
-        .map(|text| os_release(&text))
-        .unwrap_or_default();
+        .map_or_default(|text| os_release(&text));
     let family = family(&release);
     let names: Vec<&str> = GUARDS.iter().map(|(unit, _)| *unit).collect();
     let units = host.units(&names);

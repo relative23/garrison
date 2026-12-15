@@ -63,8 +63,7 @@ fn left_out(week: &Week, kinds: &[&str], lists: &[(&str, usize, &str)]) -> (bool
 /// The day a second belongs to, as `2026-11-11`.
 fn date(second: i64) -> String {
     time::Timestamp::from_second(second)
-        .map(|at| time::isoformat(at).chars().take(10).collect())
-        .unwrap_or_default()
+        .map_or_default(|at| time::isoformat(at).chars().take(10).collect())
 }
 
 impl Flow {

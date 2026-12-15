@@ -295,11 +295,7 @@ pub fn destinations(db: &Connection, since: i64, until: i64) -> Result<Destinati
             causes.sort_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(&right.0)));
             Destination {
                 domain,
-                cause: causes
-                    .into_iter()
-                    .next()
-                    .map(|(cause, _)| cause)
-                    .unwrap_or_default(),
+                cause: causes.into_iter().next().map_or_default(|(cause, _)| cause),
                 hosts: seen.hosts.into_iter().take(3).collect(),
                 ..seen.destination
             }

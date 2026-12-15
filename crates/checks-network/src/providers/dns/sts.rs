@@ -166,8 +166,7 @@ pub(super) fn judged(
                 policy.hosts.join(", "),
                 policy
                     .max_age
-                    .map(|age| format!("; max_age {age}"))
-                    .unwrap_or_default()
+                    .map_or_default(|age| format!("; max_age {age}"))
             );
             let left: Vec<&str> = hosts
                 .iter()

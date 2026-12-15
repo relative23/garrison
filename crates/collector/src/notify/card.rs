@@ -228,7 +228,7 @@ pub(super) fn card(
         .into_iter()
         .map(|line| format!("{line}."))
         .collect();
-    let failures = last.map(|last| last.failures(named)).unwrap_or_default();
+    let failures = last.map_or_default(|last| last.failures(named));
     if let Some(last) = last.filter(|_| !failures.is_empty()) {
         let at = last.at.and_then(|at| time::Timestamp::from_second(at).ok());
         findings.push(match at {

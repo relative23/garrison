@@ -97,9 +97,9 @@ pub struct Provider {
 
 impl Provider {
     pub fn new(stalwart_url: &str, issuer: &str) -> Self {
-        let host = url::Url::parse(issuer)
-            .map(|url| url[url::Position::BeforeHost..url::Position::AfterPort].to_owned())
-            .unwrap_or_default();
+        let host = url::Url::parse(issuer).map_or_default(|url| {
+            url[url::Position::BeforeHost..url::Position::AfterPort].to_owned()
+        });
         Provider {
             base: stalwart_url.to_owned(),
             host,

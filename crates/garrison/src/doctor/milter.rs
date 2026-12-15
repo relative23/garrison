@@ -62,8 +62,7 @@ impl Entry {
         match (host, self.port()) {
             (Some(host), Some(port)) => format!("{host}:{port}")
                 .to_socket_addrs()
-                .map(Iterator::collect)
-                .unwrap_or_default(),
+                .map_or_default(Iterator::collect),
             _ => Vec::new(),
         }
     }

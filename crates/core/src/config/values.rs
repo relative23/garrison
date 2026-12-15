@@ -86,9 +86,7 @@ pub(super) fn https_origin(value: Option<&Value>, name: &str) -> Result<String, 
 /// `scheme://host[:port]` of a URL as browsers serialize origins; empty if it
 /// is not a URL.
 pub(super) fn origin_of(url: &str) -> String {
-    Url::parse(url)
-        .map(|url| url.origin().ascii_serialization())
-        .unwrap_or_default()
+    Url::parse(url).map_or_default(|url| url.origin().ascii_serialization())
 }
 
 /// An `https://` URL without credentials, kept as written.

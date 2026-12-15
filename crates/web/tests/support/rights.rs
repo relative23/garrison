@@ -261,8 +261,7 @@ pub(crate) async fn signed_in(client: &mut Client) -> String {
         format!("/auth/callback?state={state}&code=code&iss=https%3A%2F%2Fmail.example.test");
     let back = client.get(&callback).await.header("location").to_owned();
     back.split_once("login_error=")
-        .map(|(_, reason)| reason.to_owned())
-        .unwrap_or_default()
+        .map_or_default(|(_, reason)| reason.to_owned())
 }
 
 /// What differs from `expected` at a request of the signed-in user of

@@ -79,10 +79,7 @@ pub(crate) fn stop(path: &Path) -> Stop {
         };
         // A link that names no root leads from the folder that holds it.
         let target = normal(&folder.parent().unwrap_or(Path::new("/")).join(target));
-        let rest = path
-            .strip_prefix(&folder)
-            .map(Path::to_path_buf)
-            .unwrap_or_default();
+        let rest = path.strip_prefix(&folder).map_or_default(Path::to_path_buf);
         link.get_or_insert_with(|| (folder, target.clone()));
         path = target.join(rest);
     }

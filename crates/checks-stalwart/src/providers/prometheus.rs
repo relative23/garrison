@@ -278,9 +278,9 @@ impl Provider for Prometheus {
     fn collect(&self, context: &Context<'_>) -> Collected {
         let scraped = self.scrape(context);
         let values = scraped.as_ref().ok();
-        let samples = values
-            .map(|values| samples(values, |absent| recorded_since_start(context, absent)))
-            .unwrap_or_default();
+        let samples = values.map_or_default(|values| {
+            samples(values, |absent| recorded_since_start(context, absent))
+        });
         let (state, findings) = match &scraped {
             Err(error) => (State::Unknown, vec![error.clone()]),
             Ok(_) if !samples.findings.is_empty() => (State::Warning, samples.findings),

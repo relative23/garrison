@@ -56,8 +56,7 @@ impl Drop for Forwarding<'_> {
         let blocked = lab.call("x:BlockedIp/get", &json!({"ids": null}));
         let ids: Vec<Value> = blocked["list"]
             .as_array()
-            .map(|list| list.iter().map(|item| item["id"].clone()).collect())
-            .unwrap_or_default();
+            .map_or_default(|list| list.iter().map(|item| item["id"].clone()).collect());
         lab.call("x:BlockedIp/set", &json!({"destroy": ids}));
         lab.call(
             "x:Http/set",

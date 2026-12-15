@@ -184,13 +184,12 @@ fn the_provider_entries_are_valid_configuration() {
         let providers: Vec<toml::Table> = table
             .get("providers")
             .and_then(toml::Value::as_array)
-            .map(|items| {
+            .map_or_default(|items| {
                 items
                     .iter()
                     .filter_map(|item| item.as_table().cloned())
                     .collect()
-            })
-            .unwrap_or_default();
+            });
         garrison_collector::build(&providers).unwrap();
     }
     let (_root, inventory) = detected(almalinux);

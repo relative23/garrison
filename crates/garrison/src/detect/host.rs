@@ -89,9 +89,7 @@ impl<'a> Host<'a> {
     pub(super) fn units(&self, names: &[&str]) -> BTreeMap<String, Unit> {
         let mut arguments = vec!["systemctl", "show", PROPERTIES];
         arguments.extend_from_slice(names);
-        self.output(&arguments)
-            .map(|text| units(&text))
-            .unwrap_or_default()
+        self.output(&arguments).map_or_default(|text| units(&text))
     }
 
     /// The services systemd runs now.
@@ -104,15 +102,13 @@ impl<'a> Host<'a> {
             "--no-legend",
             "--plain",
         ];
-        self.output(&arguments)
-            .map(|text| {
-                text.lines()
-                    .filter_map(|line| line.split_whitespace().next())
-                    .filter(|name| name.ends_with(".service"))
-                    .map(str::to_owned)
-                    .collect()
-            })
-            .unwrap_or_default()
+        self.output(&arguments).map_or_default(|text| {
+            text.lines()
+                .filter_map(|line| line.split_whitespace().next())
+                .filter(|name| name.ends_with(".service"))
+                .map(str::to_owned)
+                .collect()
+        })
     }
 
     /// Every timer systemd has loaded, with the unit it starts.
@@ -181,8 +177,7 @@ impl<'a> Host<'a> {
     /// The listening TCP ports.
     pub(super) fn listening(&self) -> Vec<Socket> {
         self.output(&["ss", "-Hltnp"])
-            .map(|text| text.lines().filter_map(socket).collect())
-            .unwrap_or_default()
+            .map_or_default(|text| text.lines().filter_map(socket).collect())
     }
 
     /// Running containers as name and image, from Docker and Podman.
@@ -220,10 +215,7 @@ fn units(text: &str) -> BTreeMap<String, Unit> {
             Unit {
                 active: value("ActiveState"),
                 enabled: value("UnitFileState"),
-                command: values
-                    .get("ExecStart")
-                    .map(|exec| argv(exec))
-                    .unwrap_or_default(),
+                command: values.get("ExecStart").map_or_default(|exec| argv(exec)),
             },
         );
     }
@@ -236,8 +228,7 @@ fn argv(value: &str) -> Vec<String> {
     value
         .split_once("argv[]=")
         .and_then(|(_, rest)| rest.split(" ;").next())
-        .map(|words| words.split_whitespace().map(str::to_owned).collect())
-        .unwrap_or_default()
+        .map_or_default(|words| words.split_whitespace().map(str::to_owned).collect())
 }
 
 /// One line of `ss -Hltnp`:

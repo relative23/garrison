@@ -94,8 +94,7 @@ pub(super) fn inspect(host: &Host<'_>, system: &System) -> Vec<Component> {
         .collect();
     let installed = system
         .packages
-        .map(|tool| host.packages(tool, &asked))
-        .unwrap_or_default();
+        .map_or_default(|tool| host.packages(tool, &asked));
     let seen = Seen {
         host,
         family: system.family,
@@ -318,8 +317,7 @@ impl Seen<'_, '_> {
         let servers = self
             .host
             .read("/etc/resolv.conf")
-            .map(|text| nameservers(&text))
-            .unwrap_or_default();
+            .map_or_default(|text| nameservers(&text));
         if let Some(first) = servers.first() {
             component.note(resolving(first));
         }
