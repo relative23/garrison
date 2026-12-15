@@ -6,6 +6,8 @@ Notable changes for operators and users. The format follows
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-15
+
 ### Added
 
 - Stalwart 1.3.x is supported: contract tests now run against Stalwart
@@ -851,7 +853,8 @@ The first release.
 - **Releases.** Reproducible static archives for x86_64 and aarch64, each
   with the third-party notices and a CycloneDX SBOM.
 
-[Unreleased]: https://github.com/relative23/garrison/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/relative23/garrison/compare/v0.4.3...HEAD
+[0.4.3]: https://github.com/relative23/garrison/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/relative23/garrison/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/relative23/garrison/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/relative23/garrison/compare/v0.3.1...v0.4.0
