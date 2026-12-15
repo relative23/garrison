@@ -57,6 +57,13 @@ doc = false
 bench = false
 
 [[bin]]
+name = "http_answer"
+path = "fuzz_targets/http_answer.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
 name = "events"
 path = "fuzz_targets/events.rs"
 test = false

@@ -35,8 +35,10 @@ impl Answer {
 /// Whether `data` holds what `needs` asks of an answer: its whole head, and
 /// for the whole answer a body as long as `Content-Length` says or with the
 /// last chunk of a chunked one. An answer that gives no length ends with its
-/// connection, and so is never known to be whole.
-pub(super) fn enough(data: &[u8], needs: Needs) -> bool {
+/// connection, and so is never known to be whole. Public for the fuzz target
+/// `http_answer`.
+#[must_use]
+pub fn enough(data: &[u8], needs: Needs) -> bool {
     let Some(end) = data.windows(4).position(|window| window == b"\r\n\r\n") else {
         return false;
     };
@@ -60,8 +62,10 @@ pub(super) fn enough(data: &[u8], needs: Needs) -> bool {
         .is_some_and(|length| body.len() >= length)
 }
 
-/// Status line, headers and body; a chunked body is joined.
-pub(super) fn parse(data: &[u8]) -> Option<Answer> {
+/// Status line, headers and body; a chunked body is joined. Public for the
+/// fuzz target `http_answer`: it reads what any server sends.
+#[must_use]
+pub fn parse(data: &[u8]) -> Option<Answer> {
     let end = data.windows(4).position(|window| window == b"\r\n\r\n")?;
     let head = String::from_utf8_lossy(&data[..end]);
     let mut lines = head.split("\r\n");

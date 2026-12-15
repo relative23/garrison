@@ -33,8 +33,7 @@ use crate::timed::Timed;
 mod answer;
 mod failed;
 
-pub use answer::Answer;
-use answer::{enough, parse};
+pub use answer::{Answer, enough, parse};
 use failed::tls_failed;
 pub use failed::{Failed, Part};
 

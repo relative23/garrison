@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [json, broker_request, prometheus, dns_answer, events, web_request]
+        target: [json, broker_request, prometheus, dns_answer, http_answer, events, web_request]
         # The fuzzer's own limit for an input it makes.
         max_len: [4096]
     steps:

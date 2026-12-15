@@ -311,7 +311,8 @@ cargo run -p garrison-web --example preview -- 18091 --busy
 `fuzz/` is a workspace of its own with one target for each kind of input
 Garrison does not write itself: the strict JSON parser (`json`), a line on the
 broker's socket (`broker_request`), the text of Stalwart's metrics endpoint
-(`prometheus`), a resolver's answer (`dns_answer`), a batch of events together
+(`prometheus`), a resolver's answer (`dns_answer`), a web server's answer to
+Garrison's own HTTP client (`http_answer`), a batch of events together
 with every view of the stored history (`events`) and any request to the web
 service's routes, signed in or not, with real databases behind them
 (`web_request`). A target fails on a panic, on an answer "Internal error" and
