@@ -55,13 +55,14 @@ minisign-verify = "0.3.0"
 # ends the broker, read where it accepts connections (signal, poll).
 nix = { version = "0.32.0", default-features = false, features = ["poll", "signal", "socket"] }
 # Test certificates are made at run time; no key material is stored. Tests only.
-rcgen = { version = "0.14.10", default-features = false, features = ["crypto", "pem", "ring"] }
+rcgen = { version = "0.14.10", default-features = false, features = ["aws_lc_rs", "crypto", "pem"] }
 rusqlite ={ version = "0.44.0", features = ["backup", "bundled", "hooks"] }
 # The time feature reads CLOCK_MONOTONIC, which systemd times a unit's start by.
 rustix = { version = "1.1.5", features = ["fs", "net", "process", "time"] }
-# TLS probes and mail submission (checks, collector, doctor), with ring and the
+# TLS probes and mail submission (checks, collector, doctor), with aws-lc-rs
+# (rustls's own default, with post-quantum key exchange first) and the
 # system's trust store.
-rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12"] }
+rustls = { version = "0.23.46", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
 rustls-native-certs = "0.8.5"
 serde = { version = "1.0.230", features = ["derive"] }
 # preserve_order: stored JSON keeps the order in which fields were written.

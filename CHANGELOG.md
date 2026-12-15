@@ -8,6 +8,10 @@ Notable changes for operators and users. The format follows
 
 ### Changed
 
+- Garrison's own TLS connections (the checks' probes and fetches, and the
+  mail it submits) use rustls's `aws-lc-rs` provider in place of `ring`,
+  which rustls deprecated, and offer post-quantum key exchange
+  (`X25519MLKEM768`) first.
 - The release archives are built with Rust 1.100.1 and Node.js 26 (Node.js
   24 or newer still runs the interface for development), and `garrison`
   bundles SQLite 3.55.0. Rebuilding a release now needs these releases, as

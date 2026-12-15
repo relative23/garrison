@@ -22,7 +22,7 @@ pub(crate) fn server(
     let (sender, received) = channel();
     std::thread::spawn(move || {
         let (stream, _) = listener.accept().unwrap();
-        let provider = Arc::new(rustls::crypto::ring::default_provider());
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
         let config = ServerConfig::builder_with_provider(provider)
             .with_safe_default_protocol_versions()
             .unwrap()
@@ -222,7 +222,7 @@ fn a_reply_line_counts_however_the_session_then_ends() {
         let ended = std::thread::spawn(move || {
             let (stream, _) = listener.accept().unwrap();
             let config = ServerConfig::builder_with_provider(Arc::new(
-                rustls::crypto::ring::default_provider(),
+                rustls::crypto::aws_lc_rs::default_provider(),
             ))
             .with_safe_default_protocol_versions()
             .unwrap()

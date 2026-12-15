@@ -79,7 +79,7 @@ fn stalwart_takes_a_notification_its_own_account_submits_past_the_spam_filter() 
         "Failed: Local full backup: The last run failed.\n",
         time::now(),
     );
-    let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
+    let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let config = rustls::ClientConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()
         .unwrap()
@@ -106,7 +106,7 @@ fn stalwart_takes_a_notification_its_own_account_submits_past_the_spam_filter() 
         password: Secret::Text(format!("wrong-{}", random_hex(8))),
         ..mail.clone()
     };
-    let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
+    let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let config = rustls::ClientConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()
         .unwrap()
@@ -204,7 +204,7 @@ fn a_password_with_spaces_read_from_its_file_signs_the_account_in() {
         "Failed: Local full backup: The last run failed.\n",
         time::now(),
     );
-    let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
+    let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let config = rustls::ClientConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()
         .unwrap()
@@ -238,7 +238,7 @@ fn a_password_with_spaces_read_from_its_file_signs_the_account_in() {
 /// A TLS session with the lab's submission listener, whose certificate the
 /// lab made itself.
 fn session(smtp: &str) -> rustls::StreamOwned<rustls::ClientConnection, std::net::TcpStream> {
-    let provider = std::sync::Arc::new(rustls::crypto::ring::default_provider());
+    let provider = std::sync::Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let config = rustls::ClientConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()
         .unwrap()
