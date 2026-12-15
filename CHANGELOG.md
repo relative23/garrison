@@ -6,6 +6,13 @@ Notable changes for operators and users. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The release archives are built with Rust 1.100.1 and Node.js 26 (Node.js
+  24 or newer still runs the interface for development), and `garrison`
+  bundles SQLite 3.55.0. Rebuilding a release now needs these releases, as
+  CONTRIBUTING.md says.
+
 ## [0.4.3] - 2026-12-15
 
 ### Added
