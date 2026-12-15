@@ -196,9 +196,27 @@ fn jmap(credentials: &str, method: &str, arguments: &Value) -> Result<Value, Str
     Ok(value["methodResponses"][0][1].clone())
 }
 
+/// Whether the lab's container exists, running or not.
+fn exists() -> bool {
+    docker(&["container", "inspect", "--format", "{{.Id}}", NAME]).is_ok()
+}
+
+/// Waits until Docker has removed the stopped container, which `--rm` has it
+/// do after `docker stop` returns, in its own time (once 2.9 s).
+fn wait_removed() -> Result<(), String> {
+    let deadline = Instant::now() + Duration::from_secs(60);
+    while exists() {
+        if Instant::now() >= deadline {
+            return Err(format!("Docker did not remove the stopped {NAME}"));
+        }
+        sleep(Duration::from_millis(200));
+    }
+    Ok(())
+}
+
 fn start(release: Option<&str>) -> Result<(), String> {
     let image = image(release)?;
-    if docker(&["container", "inspect", "--format", "{{.Id}}", NAME]).is_ok() {
+    if exists() {
         return Err(format!(
             "{NAME} already exists; if no other run uses it, `cargo xtask lab stop` removes it"
         ));
@@ -225,7 +243,7 @@ fn start(release: Option<&str>) -> Result<(), String> {
         return Err(format!("unexpected bootstrap answer: {result}"));
     };
     docker(&["stop", NAME])?;
-    sleep(Duration::from_secs(2));
+    wait_removed()?;
     run_container(image, &[])?;
     let credentials = format!("{username}:{secret}");
     let file = state().join("admin");
