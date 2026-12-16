@@ -1,0 +1,18 @@
+name: Garrison
+
+# The security queries only: clippy and ESLint already hold the code's
+# quality, and CodeQL's quality notes about it were noise (it does not see a
+# variable used inside a format string).
+queries:
+  - uses: security-extended
+
+# Tests, their support and the developers' tools ship in no release; their
+# test keys, lab credentials and printed answers are what they are for.
+paths-ignore:
+  - "**/tests/**"
+  - "**/tests.rs"
+  - "**/*_tests.rs"
+  - "crates/testing/**"
+  - "xtask/**"
+  - "frontend/tests/**"
+  - "e2e/**"

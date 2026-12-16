@@ -155,8 +155,10 @@ shows whether Garrison still fits.
 
 `.github/workflows/codeql.yml` runs GitHub's CodeQL over the Rust code, the
 TypeScript interface and the workflows, on every push to `main`, on pull
-requests and once a week. Its findings show under the repository's Security
-tab; read each one, and mend it or say in the review why it does not apply.
+requests and once a week, with its security queries and without the tests
+(`.github/codeql/codeql-config.yml`). Its findings show under the repository's
+Security tab; read each one, and mend it, or dismiss it there with the reason
+it does not apply.
 
 ## Tests
 
