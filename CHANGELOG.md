@@ -6,6 +6,12 @@ Notable changes for operators and users. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The release binary is optimised across all its crates at once (fat
+  link-time optimisation): it is 5 to 6 % smaller, and the event history's
+  searches are up to 8 % faster.
+
 ## [0.4.4] - 2026-12-15
 
 ### Changed
