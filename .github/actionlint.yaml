@@ -1,0 +1,7 @@
+# actionlint 1.7.12, the version CI pins and the newest release, does not
+# know GitHub's `ubuntu-26.04` runner yet (`ubuntu-latest` names it). The
+# workflows pin that label; remove this file once an actionlint release
+# lists it.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04

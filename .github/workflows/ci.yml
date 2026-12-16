@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   rust:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,7 +64,7 @@ jobs:
 
   coverage:
     # The tests once more, counting the lines they run (.cargo/config.toml).
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -78,7 +78,7 @@ jobs:
         run: cargo coverage --summary-only
 
   frontend:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     defaults:
       run:
         working-directory: frontend
@@ -111,7 +111,7 @@ jobs:
     # What a user does, in a real Chrome against the preview: sign-in, every
     # page, the menu, a search, the settings, an action and sign-out. No error
     # in the console, no failed request, nothing for axe (e2e/flows.mjs).
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [rust, frontend]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -147,7 +147,7 @@ jobs:
 
   scripts:
     # The workflows themselves and the shell scripts of the acceptance tests.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -173,7 +173,7 @@ jobs:
   contract:
     # Runs Garrison's assumptions against each supported Stalwart release
     # (the images of `cargo xtask lab`; a test keeps this list equal to them).
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: rust
     strategy:
       fail-fast: false
@@ -201,7 +201,7 @@ jobs:
     # Stalwart's newest release (NEWEST in xtask/src/lab.rs), which Renovate
     # moves to each new release and new image: its contract tests run here
     # until it is one of the supported releases above.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: rust
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
