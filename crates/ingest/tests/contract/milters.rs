@@ -76,7 +76,12 @@ fn handed_in(smtp: &str) -> String {
         let reply = session.command(line);
         assert!(reply.starts_with(code), "{line}: {reply}");
     }
-    let reply = session.command("Subject: a milter Stalwart cannot read\r\n\r\nHello.\r\n.");
+    // From 1.3.1 on, Stalwart refuses unauthenticated mail without a From
+    // header (550) before it asks a milter.
+    let reply = session.command(
+        "From: <sender@example.net>\r\nTo: <admin@example.test>\r\n\
+         Subject: a milter Stalwart cannot read\r\n\r\nHello.\r\n.",
+    );
     session.command("QUIT");
     reply
 }

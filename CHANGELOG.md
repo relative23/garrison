@@ -8,6 +8,7 @@ Notable changes for operators and users. The format follows
 
 ### Changed
 
+- Contract tests now run against Stalwart 1.3.1 beside 1.2.0 to 1.3.0.
 - The release binary is optimised across all its crates at once (fat
   link-time optimisation): it is 5 to 6 % smaller, and the event history's
   searches are up to 8 % faster.
