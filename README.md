@@ -42,7 +42,8 @@ adds the matching "Switch to Garrison WebUI" row there (see
 Garrison depends on Stalwart. If you run Stalwart Community, please consider
 [sponsoring Stalwart Labs](https://github.com/sponsors/stalwartlabs).
 
-Status: 0.4.4. Supported Stalwart releases:
+The latest stable release is 0.4.4. The next candidate is 0.5.0-rc.1.
+Supported Stalwart releases:
 **1.2.x** and **1.3.x**, each release of the lines verified by contract tests
 against the real server as it is published (`cargo test --test contract`, see
 [contributing](CONTRIBUTING.md)).

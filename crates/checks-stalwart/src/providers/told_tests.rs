@@ -127,9 +127,11 @@ fn started(config: &Config) {
 fn releases() -> Vec<Told> {
     let memory = Remembered::default();
     for (product, latest) in [("garrison", "99.0.0"), ("stalwart", "99.0.0")] {
+        // Match the running build's release channel so the cached answer stays local.
+        let every = product == "garrison" && !env!("CARGO_PKG_VERSION_PRE").is_empty();
         let kept = json!({"at": now().as_second() - 60, "latest": latest,
                           "answeredAt": now().as_second() - 90_000,
-                          "problem": "GitHub answered 503", "every": false});
+                          "problem": "GitHub answered 503", "every": every});
         memory
             .0
             .borrow_mut()
