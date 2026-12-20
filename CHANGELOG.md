@@ -6,6 +6,8 @@ Notable changes for operators and users. The format follows
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-12-21
+
 ### Added
 
 - The Bulwark check now looks for stable plugin releases daily and sends
@@ -882,7 +884,8 @@ The first release.
 - **Releases.** Reproducible static archives for x86_64 and aarch64, each
   with the third-party notices and a CycloneDX SBOM.
 
-[Unreleased]: https://github.com/relative23/garrison/compare/v0.4.4...HEAD
+[Unreleased]: https://github.com/relative23/garrison/compare/v0.4.5...HEAD
+[0.4.5]: https://github.com/relative23/garrison/compare/v0.4.4...v0.4.5
 [0.4.4]: https://github.com/relative23/garrison/compare/v0.4.3...v0.4.4
 [0.4.3]: https://github.com/relative23/garrison/compare/v0.4.2...v0.4.3
 [0.4.2]: https://github.com/relative23/garrison/compare/v0.4.1...v0.4.2
