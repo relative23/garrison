@@ -79,6 +79,7 @@ tool = "restic"
 [[providers]]
 type = "bulwark"
 admin_directory = "{work}/bulwark"
+plugins = ["example"]
 
 [[providers]]
 type = "http"

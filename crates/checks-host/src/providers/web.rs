@@ -1,7 +1,7 @@
 //! Bulwark webmail plugin observations.
 
 use std::path::{Path, PathBuf};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use std::{fs, io};
 
 use garrison_core::files::{answered_by, read_bounded};
@@ -12,9 +12,12 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 
 use super::hidden::{self, Seen};
-use super::ran::{SECONDS, patience, silent};
+use super::ran::{SECONDS, silent};
 use crate::context::{Collected, Context, HostPath, Provider, Report, Use};
 use crate::options::{Checked, Options, fail};
+
+mod directory;
+mod marketplace;
 
 /// Bulwark's list of its plugins, below its administration folder.
 const REGISTRY: &str = "plugins/registry.json";
@@ -40,23 +43,25 @@ fn is_version(text: &str) -> bool {
         })
 }
 
+fn identifier(name: &str) -> bool {
+    (1..=64).contains(&name.len())
+        && name
+            .bytes()
+            .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
+}
+
 /// Installed Bulwark webmail plugins and their recorded bundle integrity.
 #[derive(Debug)]
 pub struct Bulwark {
     base: PathBuf,
     plugins: Vec<String>,
+    marketplace: bool,
 }
 
 impl Bulwark {
     pub fn new(raw: &toml::Table) -> Checked<Self> {
-        let options = Options::new(raw, &["admin_directory", "plugins"])?;
+        let options = Options::new(raw, &["admin_directory", "plugins", "marketplace"])?;
         let base = options.path("admin_directory", None)?;
-        let identifier = |name: &str| {
-            (1..=64).contains(&name.len())
-                && name
-                    .bytes()
-                    .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit() || byte == b'-')
-        };
         let plugins: Option<Vec<String>> = match raw.get("plugins") {
             None => Some(Vec::new()),
             Some(toml::Value::Array(items)) => items
@@ -72,7 +77,12 @@ impl Bulwark {
         let Some(plugins) = plugins else {
             return fail("providers[bulwark].plugins must list plugin IDs");
         };
-        Ok(Bulwark { base, plugins })
+        let marketplace = options.flag("marketplace", true)?;
+        Ok(Bulwark {
+            base,
+            plugins,
+            marketplace,
+        })
     }
 
     /// The plugins the registry lists, or why it cannot be read by `until`.
@@ -191,7 +201,11 @@ impl Provider for Bulwark {
     }
 
     fn ids(&self) -> Vec<String> {
-        vec!["bulwark.plugins".to_owned()]
+        let mut ids = vec!["bulwark.plugins".to_owned()];
+        if self.marketplace {
+            ids.extend(self.plugins.iter().map(|name| marketplace::id(name)));
+        }
+        ids
     }
 
     fn paths(&self) -> Vec<HostPath<'_>> {
@@ -203,16 +217,14 @@ impl Provider for Bulwark {
     }
 
     fn collect(&self, context: &Context<'_>) -> Collected {
-        self.card(context, patience())
+        self.card(context, context.deadline.by(Duration::from_secs(SECONDS)))
     }
 }
 
 impl Bulwark {
-    /// The card, with what it reads below the folder read by `until`.
-    pub(super) fn card(&self, context: &Context<'_>, until: Instant) -> Collected {
-        let registry_path = self.base.join(REGISTRY);
+    fn visible_registry(&self, until: Instant) -> Result<Vec<Value>, String> {
         // What the collector's unit hides is not mended by another folder.
-        let registry = match hidden::seen(&self.base) {
+        match hidden::seen(&self.base) {
             Seen::Hidden(place) => Err(format!(
                 "{} lies under {}, which the collector's unit hides from it: show the collector \
                  that folder at another place and set `admin_directory` to it \
@@ -221,8 +233,15 @@ impl Bulwark {
                 place.display()
             )),
             Seen::Host | Seen::Bound { .. } => self.registry(until),
-        };
+        }
+    }
+
+    /// The card, with what it reads below the folder read by `until`.
+    pub(super) fn card(&self, context: &Context<'_>, until: Instant) -> Collected {
+        let registry_path = self.base.join(REGISTRY);
+        let registry = self.visible_registry(until);
         let mut fields = Vec::new();
+        let mut installed = Vec::new();
         let (mut mismatched, mut unknown, mut verified) = (Vec::new(), Vec::new(), 0_usize);
         for name in &self.plugins {
             let (row, integrity) = match &registry {
@@ -263,6 +282,12 @@ impl Bulwark {
                 .get("version")
                 .and_then(Value::as_str)
                 .filter(|text| is_version(text));
+            if self.marketplace {
+                installed.push(marketplace::Installed {
+                    name,
+                    version: version.filter(|_| integrity == Integrity::Verified),
+                });
+            }
             fields.extend([
                 Field::text(format!("{name}: version"), version),
                 Field::new(
@@ -284,6 +309,7 @@ impl Bulwark {
             Ok(_) => State::Partial,
         };
         let mut findings: Vec<String> = registry
+            .as_ref()
             .err()
             .map(|why| format!("No bundle's integrity is known: {why}."))
             .into_iter()
@@ -308,7 +334,9 @@ impl Bulwark {
         .with_fields(fields)
         .with_findings(findings)
         .with_max_age(900);
-        Ok(Report::of(observation))
+        let mut report = Report::of(observation);
+        marketplace::append(context, until, &installed, &mut report)?;
+        Ok(report)
     }
 }
 
@@ -330,7 +358,7 @@ mod tests {
         let registry = json!({"plugins": [plugin], "notes": "x".repeat(64 * 1024)});
         fs::write(plugins.join("registry.json"), registry.to_string()).unwrap();
         let raw = format!(
-            "admin_directory = \"{}\"\nplugins = [\"spam\"]",
+            "admin_directory = \"{}\"\nplugins = [\"spam\"]\nmarketplace = false",
             directory.path().display()
         );
         let provider = Bulwark::new(&table(&raw)).unwrap();

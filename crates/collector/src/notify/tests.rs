@@ -116,6 +116,8 @@ fn a_renamed_check_keeps_what_was_told_under_its_old_id() {
                 state: "warning".to_owned(),
                 title: "Firewall service".to_owned(),
                 detail: String::new(),
+                offer: None,
+                told_offer: None,
                 runs: 5,
                 failed_runs: 0,
                 told: true,

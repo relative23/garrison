@@ -69,9 +69,10 @@ pub(super) fn cases(work: &Path) -> Vec<Case> {
             "backup-check",
             &format!("tool = \"restic\"\npath = \"{work}/restic.json\""),
         ),
+        // An unverified bundle still reports both IDs without a network request.
         case(
             "bulwark",
-            &format!("admin_directory = \"{golden}/bulwark\"\nplugins = [\"spam-report\"]"),
+            &format!("admin_directory = \"{golden}/bulwark\"\nplugins = [\"tampered\"]"),
         ),
         case(
             "clamav",

@@ -49,6 +49,12 @@ struct Open {
     state: String,
     title: String,
     detail: String,
+    /// A new marketplace offer needs two sightings of its own even while
+    /// the previous version is still pending. Mark it told only on delivery.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    offer: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    told_offer: Option<String>,
     /// The runs in a row it was not in order, failing or warning.
     runs: u32,
     /// The runs in a row it failed.
@@ -105,13 +111,22 @@ fn named(state: State) -> Option<&'static str> {
 
 /// A check that is not in order in this run, after what was kept of it.
 fn not_in_order(observation: &Observation, state: &str, before: Option<&Open>) -> Open {
-    // A return that could not be told yet begins anew, but stays told.
-    let lasting = before.filter(|before| before.state != "ok");
+    let offer = observation
+        .value
+        .get("availableVersion")
+        .and_then(serde_json::Value::as_str)
+        .filter(|_| observation.id.starts_with("bulwark.release."))
+        .map(str::to_owned);
+    // A changed offer starts a new count. Keep the last delivered version
+    // through retries, unknown results and a pending recovery.
+    let lasting = before.filter(|before| before.state != "ok" && before.offer == offer);
     let failed = state == "failed";
     let mut entry = Open {
         state: state.to_owned(),
         title: observation.title.clone(),
         detail: observation.findings.first().cloned().unwrap_or_default(),
+        offer,
+        told_offer: before.and_then(|before| before.told_offer.clone()),
         runs: lasting.map_or(1, |before| before.runs.saturating_add(1)),
         failed_runs: match (failed, lasting) {
             (false, _) => 0,
@@ -126,6 +141,9 @@ fn not_in_order(observation: &Observation, state: &str, before: Option<&Open>) -
     entry.due = match entry.told_as.as_deref() {
         // Not in order twice in a row: told as what it is now.
         None if entry.runs >= RUNS => Some(state.to_owned()),
+        Some("warning") if entry.runs >= RUNS && entry.offer != entry.told_offer => {
+            Some(state.to_owned())
+        }
         // Told as a warning, and failing for as long as a failure must.
         Some("warning") if entry.failed_runs >= RUNS => Some("failed".to_owned()),
         _ => None,
@@ -236,6 +254,7 @@ fn told(open: Opens) -> Opens {
             if let Some(due) = entry.due.take() {
                 entry.told = true;
                 entry.told_as = Some(due);
+                entry.told_offer.clone_from(&entry.offer);
             }
             (id, entry)
         })
@@ -385,6 +404,8 @@ mod earlier_tests;
 mod mark_tests;
 #[cfg(test)]
 mod notice_tests;
+#[cfg(test)]
+mod plugin_tests;
 #[cfg(test)]
 mod secret_tests;
 #[cfg(test)]

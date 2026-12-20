@@ -57,7 +57,7 @@ observation the checks report is in [observation ids](observations.md).
 | `dns` | `resolver` (default: the first of `/etc/resolv.conf`), `max_domains` (20, at most 100) | For each domain, the DNS records Stalwart names against what the resolver answers; see below |
 | `clamav` | `milter_config`, `clamd_config`, `database_directory`, `signatures`, `fangfrisch_database`, `expect_on_infected`, `expect_on_fail` | Scanner policy and signature files; a daily database (`daily.cld`, `daily.cvd`) that was not updated for 48 hours is a warning where ClamAV has published a newer one or that cannot be asked, and so is one dated more than five minutes ahead of the host's clock, whose age is not known; where both are there the newer one counts, also for the dashboard's signature age |
 | `backup-check` | `tool` (`restic` or `borg`), `max_age_hours` (30, 1 to 8784), `verify_days` (0: not expected; at most 366), `restore_days` (0; at most 366), `path`, `modules` | What the backup tool reported of its repository; see below |
-| `bulwark` | `admin_directory`, `plugins` | Webmail plugin versions and bundle integrity: a bundle (`plugins/<id>.js`) that does not match the SHA-256 in `plugins/registry.json` is a failure. A plugin whose bundle cannot be checked, as one the registry does not list or lists twice, gives no hash for, or whose bundle is missing, a link, unreadable or larger than 2 MiB, is named with why; the card is then Partial, or Unknown where no bundle could be checked, as without `plugins`, which name the plugins to check, or where `admin_directory` holds no `plugins/registry.json`, and the card then names that option |
+| `bulwark` | `admin_directory`, `plugins`, `marketplace` (default `true`) | [Plugin updates](#bulwark) and bundle integrity. A bundle (`plugins/<id>.js`) that does not match the SHA-256 in `plugins/registry.json` is a failure. A plugin whose bundle cannot be checked, as one the registry does not list or lists twice, gives no hash for, or whose bundle is missing, a link, unreadable or larger than 2 MiB, is named with why; the card is then Partial, or Unknown where no bundle could be checked, as without `plugins`, which name the plugins to check, or where `admin_directory` holds no `plugins/registry.json`, and the card then names that option |
 | `http` | `id`, `title`, `url` (loopback), `expect_status`, `modules` | Whether an endpoint answers |
 | `version-command` | `component`, `command`, `pattern` (its first group, `( )`, is the version), `modules` | Installed version from a command; it runs in the collector's sandbox, so a program that compiles code at run time (a JIT) fails there. Only its standard output is read, so a version written to standard error, as `nginx -v` writes it, is not found; a card without a version says why |
 | `reputation` | `hosts` (default: the mail hosts Stalwart names), `max_domains` (20, at most 100), `lists`, `lists_ipv6`, `resolver`, `modules` | Blocklists and reverse names of the addresses this server sends from; see below |
@@ -493,6 +493,41 @@ The lists learn the addresses they are asked about, through this host's
 resolver. Each list has terms of use of its own; remove from `lists` what you
 may not ask. That is why the example configuration carries this check
 switched off: it asks nobody until you add it.
+
+## `bulwark`
+
+List the plugin IDs to watch in the existing Bulwark provider. For example,
+
+```toml
+[[providers]]
+type = "bulwark"
+admin_directory = "/srv/bulwark/admin"
+plugins = ["spam-score", "external-link-warning"]
+```
+
+The collector checks the files locally every run. Once a day it also reads
+the public list of stable plugins from `extensions.bulwarkmail.org` over
+HTTPS. The same list serves every installation. The request sends no plugin
+IDs, installed versions, mail or credentials. Set `marketplace = false` in
+this entry to keep only the local file checks.
+
+On Services and Spam, each plugin gets its own release card. A newer stable
+release of an approved plugin gives a warning. The card and the
+[notification](configuration.md#notifications) include the installed and
+available versions and any Bulwark version limits the marketplace lists.
+Check compatibility in Bulwark before installing. Garrison downloads no
+bundles and installs nothing.
+
+For a locally adapted Spam Score, `1.2.0-mailstack.1` counts as based on
+`1.2.0`. The card identifies the adaptation. When a newer version appears,
+the warning reminds you to preserve the local spam check. Reapply and test
+that change before replacing the local build.
+
+A missing plugin, an unverified local bundle or an unavailable stable
+version leaves the comparison Unknown. A failed directory request also
+gives Unknown and is retried after one hour. The local integrity check
+still reports a changed bundle separately. The collector reads at most
+ten pages of 50 entries within the check's eight seconds.
 
 ## `releases`
 

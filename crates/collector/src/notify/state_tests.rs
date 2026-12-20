@@ -87,6 +87,8 @@ fn a_check_that_stays_away_is_forgotten_after_a_day_of_runs() {
         state: "failed".to_owned(),
         title: "Check gone".to_owned(),
         detail: String::new(),
+        offer: None,
+        told_offer: None,
         runs: 5,
         failed_runs: 5,
         told: true,

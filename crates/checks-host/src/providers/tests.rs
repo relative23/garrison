@@ -188,7 +188,7 @@ fn host_resources_come_from_proc_files() {
 /// `directory`.
 fn plugins_card(directory: &Path, named: &str) -> Observation {
     let raw = format!(
-        "admin_directory = \"{}\"\nplugins = [{named}]",
+        "admin_directory = \"{}\"\nplugins = [{named}]\nmarketplace = false",
         directory.display()
     );
     let provider = Bulwark::new(&table(&raw)).unwrap();

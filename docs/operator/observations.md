@@ -14,6 +14,7 @@ changelog, and for one more release the observation carries its old id in
 |---|---|---|
 | `backup-check.<tool>` | `backup-check` | What `restic` or `borg` reported of its repository |
 | `bulwark.plugins` | `bulwark` | Webmail plugin versions and bundle integrity |
+| `bulwark.release.<plugin>` | `bulwark` | Installed version compared with the stable marketplace release of one configured plugin |
 | `clamav.configuration` | `clamav` | The scanner's policy |
 | `clamav.signatures` | `clamav` | The signature files |
 | `collector.duplicates` | any | Two checks reported one observation; the first was kept. `garrison check-config` names providers that will |

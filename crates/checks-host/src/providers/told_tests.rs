@@ -248,7 +248,7 @@ fn endpoint() -> Vec<Told> {
     }]
 }
 
-/// A plugin's bundle that is not the one its registry records.
+/// A changed bundle beside a verified plugin with an update.
 fn plugins() -> Vec<Told> {
     let directory = tempfile::tempdir().unwrap();
     let folder = directory.path().join("plugins");
@@ -256,18 +256,47 @@ fn plugins() -> Vec<Told> {
     fs::write(folder.join("spam.js"), "changed").unwrap();
     let plugin = json!({"id": "spam", "version": "1.2.3", "enabled": true,
                         "bundleHash": "0".repeat(64)});
-    let registry = json!({"plugins": [plugin]});
+    fs::write(folder.join("links.js"), "abc").unwrap();
+    let links = json!({"id":"links", "version":"1.0.0",
+                       "bundleHash":"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"});
+    let registry = json!({"plugins": [plugin, links]});
     fs::write(folder.join("registry.json"), registry.to_string()).unwrap();
     let bulwark = Bulwark::new(&table(&format!(
-        "admin_directory = \"{}\"\nplugins = [\"spam\"]",
+        "admin_directory = \"{}\"\nplugins = [\"spam\", \"links\"]",
         directory.path().display()
     )))
     .unwrap();
-    vec![Told {
-        what: "a plugin bundle that is not the recorded one",
-        card: only(cards(&bulwark, &Missing)),
-        cause: "spam",
-    }]
+    let memory = Remembered::default();
+    memory.keep(
+        "bulwark.marketplace",
+        &json!({"at": now().as_second(), "releases": {
+            "spam": {"version":"2.0.0"}, "links": {"version":"1.1.0"}
+        }})
+        .to_string(),
+    );
+    let config = config(directory.path());
+    let ctx = Context {
+        memory: &memory,
+        ..context(&config, &Missing)
+    };
+    let report = bulwark.collect(&ctx).unwrap();
+    let [integrity, spam, links] = report.observations.as_slice() else {
+        panic!("Expected an integrity card and two release cards");
+    };
+    assert_eq!(spam.id, "bulwark.release.spam");
+    assert_eq!(spam.state, State::Unknown);
+    vec![
+        Told {
+            what: "a plugin bundle that is not the recorded one",
+            card: integrity.clone(),
+            cause: "spam",
+        },
+        Told {
+            what: "an update for the other plugin",
+            card: links.clone(),
+            cause: "1.1.0 available (installed 1.0.0)",
+        },
+    ]
 }
 
 /// The cards that are never told, each with why.
@@ -331,6 +360,7 @@ fn every_card_that_is_told_says_first_what_made_it_so() {
             "systemd.job.service".to_owned(),
             "http.x".to_owned(),
             "bulwark.plugins".to_owned(),
+            "bulwark.release.links".to_owned(),
         ],
         ids_of(&version),
     ]

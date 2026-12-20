@@ -120,6 +120,7 @@ pattern = "^ClamAV (\\d+\\.\\d+\\.\\d+)"
 
 [[providers]]
 type = "bulwark"
+marketplace = false
 admin_directory = "@FIXTURES@/bulwark"
 plugins = ["spam-report", "tampered", "odd", "twice", "absent"]
 

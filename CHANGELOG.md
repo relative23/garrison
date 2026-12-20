@@ -6,6 +6,15 @@ Notable changes for operators and users. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The Bulwark check now looks for stable plugin releases daily and sends
+  update notices through the configured channels, including ntfy. Spam Score
+  notices identify local mailstack builds and remind you to preserve the
+  local spam check. Set `marketplace = false` on the [Bulwark
+  provider](docs/operator/checks.md#bulwark) to disable the new request to
+  `extensions.bulwarkmail.org`.
+
 ### Changed
 
 - Contract tests now run against Stalwart 1.3.1 beside 1.2.0 to 1.3.0.

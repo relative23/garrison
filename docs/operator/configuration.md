@@ -85,6 +85,9 @@ several of them. A message goes out
   row,
 - when a check that was reported is in order again, whatever it was last,
 - when a newer release exists (see the `releases` provider),
+- when the [Bulwark marketplace check](checks.md#bulwark) reports an update
+  for a plugin in two runs. A still newer offer gets a new notification
+  after two runs even if the earlier update is still pending,
 - when the collector itself has not finished a run for ten minutes, and when
   it runs again.
 
