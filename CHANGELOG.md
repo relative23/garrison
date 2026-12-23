@@ -6,6 +6,12 @@ Notable changes for operators and users. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- Updated `es-toolkit` to 1.54.0 for GHSA-mc5p-3gj7-h877 (CVE-2026-144776).
+  The chart library uses other functions of this package: the affected
+  `template` is not in the published release archives.
+
 ## [0.4.5] - 2026-12-21
 
 ### Added
