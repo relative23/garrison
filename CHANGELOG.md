@@ -12,6 +12,10 @@ Notable changes for operators and users. The format follows
   The chart library uses other functions of this package: the affected
   `template` is not in the published release archives.
 
+### Changed
+
+- Contract tests now run against Stalwart 1.3.2 beside 1.2.0 to 1.3.1.
+
 ## [0.4.5] - 2026-12-21
 
 ### Added
