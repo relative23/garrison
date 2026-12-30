@@ -502,7 +502,7 @@ remembered. The release after takes the entry out again.
    `curl -sL -u "$GARRISON_LAB_ADMIN" "$GARRISON_LAB_URL/api/schema" | gunzip > schema.json`,
    then `cargo xtask event-types schema.json`.
 3. Review webhook fields and permission names. A release of a line the
-   README names needs nothing more there; a new line (as in 1.3.x) is named
+   README names needs nothing more there; a new line (as in 1.4.x) is named
    in `README.md` once its contract tests pass.
 
 ## Dependencies

@@ -16,7 +16,11 @@ Notable changes for operators and users. The format follows
 
 ### Changed
 
-- Contract tests now run against Stalwart 1.3.2 beside 1.2.0 to 1.3.1.
+- Stalwart 1.4.x is supported: contract tests now run against Stalwart 1.4.0
+  and 1.3.2 beside 1.2.0 to 1.3.1. Stalwart 1.4.0 no longer reports an HTTP
+  request without credentials as a failed sign-in, so such requests no longer
+  count among the failed sign-ins in the dashboard, the Event history and
+  Attacks & bans.
 
 ## [0.4.5] - 2026-12-21
 
