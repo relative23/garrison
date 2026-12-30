@@ -11,6 +11,8 @@ Notable changes for operators and users. The format follows
 - Updated `es-toolkit` to 1.54.0 for GHSA-mc5p-3gj7-h877 (CVE-2026-144776).
   The chart library uses other functions of this package: the affected
   `template` is not in the published release archives.
+- Updated `minimatch` to 11.0.31 for GHSA-p9q2-3w37-w9wr. Only the linter and
+  the generator of the API types use it; it is not in the release archives.
 
 ### Changed
 
