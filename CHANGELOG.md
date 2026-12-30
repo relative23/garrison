@@ -13,6 +13,9 @@ Notable changes for operators and users. The format follows
   `template` is not in the published release archives.
 - Updated `minimatch` to 11.0.31 for GHSA-p9q2-3w37-w9wr. Only the linter and
   the generator of the API types use it; it is not in the release archives.
+- Updated `js-yaml` to 4.3.3 for GHSA-2xrw-5p2q-h55j, with
+  `@redocly/openapi-core` 1.34.25. Only the generator of the API types uses it;
+  it is not in the release archives.
 
 ### Changed
 
