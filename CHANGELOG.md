@@ -16,6 +16,8 @@ Notable changes for operators and users. The format follows
 - Updated `js-yaml` to 4.3.3 for GHSA-2xrw-5p2q-h55j, with
   `@redocly/openapi-core` 1.34.25. Only the generator of the API types uses it;
   it is not in the release archives.
+- Updated `ws` to 8.23.4 for GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525. Only
+  the browser measurements use it; it is not in the release archives.
 
 ### Changed
 
